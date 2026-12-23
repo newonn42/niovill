@@ -302,3 +302,11 @@ body.is-full .open-only { display: none; }
 
 /* 사업자 정보가 비어 있으면 ' · '까지 숨김 */
 .biz:has(> [data-k=bizInfo]:empty) { display: none; }
+
+/* 한눈에 보기 (글자 표: 사람·AI 검색 모두 읽기 쉬움) */
+.facts { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 14px; }
+.facts th, .facts td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); line-height: 1.55; }
+.facts tr:last-child th, .facts tr:last-child td { border-bottom: 0; }
+.facts th { width: 84px; color: var(--muted); font-weight: 700; white-space: nowrap; background: #FAFBF9; }
+.facts td { word-break: keep-all; overflow-wrap: anywhere; }
+.updated { margin: 8px 2px 0; font-size: 12px; color: var(--muted); }

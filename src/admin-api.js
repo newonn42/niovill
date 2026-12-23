@@ -5,6 +5,7 @@ import {
 } from './auth.js';
 import { isFull } from './home.js';
 import { visitStats } from './visits.js';
+import { pingIndexNow } from './indexnow.js';
 import { ROOM_TYPES, PERIODS } from './apply-api.js';
 import { TOKEN_RE, tgCall, getSetting, setSetting, getChats, sendToAll } from './telegram.js';
 import { getVapid, pushToAll, fromB64u } from './push.js';
@@ -229,6 +230,7 @@ async function contentSave(env, admin, body) {
   const text = JSON.stringify(merged);
   if (text.length > 60000) return fail('내용이 너무 깁니다');
   await setSetting(env.DB, 'content', text, admin.name);
+  await pingIndexNow(env); // Bing 등에 새 내용 알림 (실패해도 저장은 됨)
   return json({ ok: true });
 }
 

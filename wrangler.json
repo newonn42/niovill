@@ -8,7 +8,20 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/", "/apply", "/en", "/guide", "/area/*", "/sitemap.xml", "/robots.txt", "/privacy", "/api/*", "/media/*"]
+    "run_worker_first": [
+      "/",
+      "/apply",
+      "/en",
+      "/guide",
+      "/area/*",
+      "/sitemap.xml",
+      "/robots.txt",
+      "/privacy",
+      "/api/*",
+      "/media/*",
+      "/llms.txt",
+      "/indexnow/*"
+    ]
   },
   "d1_databases": [
     {
@@ -18,5 +31,7 @@
       "migrations_dir": "migrations"
     }
   ],
-  "observability": { "enabled": true }
+  "observability": {
+    "enabled": true
+  }
 }

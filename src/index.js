@@ -11,6 +11,9 @@ import { handleApply } from './apply-api.js';
 import { ensureSchema } from './schema.js';
 import { handleMedia } from './content.js';
 import { visitOf, recordVisit, dayCookie } from './visits.js';
+import { loadContent, buildLlms } from './content.js';
+import { getBlogPosts } from './blog.js';
+import { indexNowKey } from './indexnow.js';
 
 async function health(env) {
   const body = { ok: true, db: false, full: false };
@@ -42,8 +45,27 @@ async function robots(request, env) {
     const row = env.DB ? await env.DB.prepare("SELECT value FROM settings WHERE key = 'site_url'").first() : null;
     if (row && row.value.startsWith('https://')) origin = row.value;
   } catch (e) { /* 요청 주소 사용 */ }
-  const body = 'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\nSitemap: ' + origin + '/sitemap.xml\n';
+  // AI 검색(ChatGPT·Claude·Perplexity·Gemini·네이버) 크롤러도 명시적으로 허용
+  const ai = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User', 'Google-Extended', 'Bingbot', 'Yeti'];
+  const body = 'User-agent: *\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n\n' +
+    ai.map((a) => 'User-agent: ' + a + '\nAllow: /\nDisallow: /admin/\nDisallow: /api/\n').join('\n') +
+    '\nSitemap: ' + origin + '/sitemap.xml\n';
   return new Response(body, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
+}
+
+// AI용 요약 (llms.txt): 관리자 화면 내용으로 자동 작성
+async function llms(request, env, ctx) {
+  let origin = new URL(request.url).origin;
+  const fh = request.headers.get('X-Forwarded-Host');
+  if (fh && /^[a-z0-9.-]+\.pages\.dev$/i.test(fh)) origin = 'https://' + fh;
+  try {
+    const row = await env.DB.prepare("SELECT value FROM settings WHERE key = 'site_url'").first();
+    if (row && row.value.startsWith('https://')) origin = row.value;
+  } catch (e) { /* 요청 주소 */ }
+  const { values } = await loadContent(env.DB);
+  let posts = [];
+  try { posts = await getBlogPosts(env, ctx, values.blogUrl); } catch (e) { posts = []; }
+  return new Response(buildLlms(values, origin, posts), { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
 }
 
 // 사이트 지도 (검색엔진용)
@@ -71,7 +93,7 @@ export default {
     const url = new URL(request.url);
     // 데이터를 쓰는 주소에서만 표 준비 (파일만 보내는 요청은 바로 통과)
     const dynamic = PAGES.includes(url.pathname) || url.pathname === '/sitemap.xml' || url.pathname.startsWith('/api/') || url.pathname.startsWith('/media/');
-    if (dynamic || url.pathname === '/robots.txt') await ensureSchema(env.DB);
+    if (dynamic || url.pathname === '/robots.txt' || url.pathname === '/llms.txt' || url.pathname.startsWith('/indexnow/')) await ensureSchema(env.DB);
     if (request.method === 'GET' && PAGES.includes(url.pathname)) {
       const res = await handleHome(request, env, ctx);
       // 방문 통계 (화면이 정상으로 나갈 때만, 응답은 기다리지 않음)
@@ -87,6 +109,12 @@ export default {
     if (url.pathname.startsWith('/area/')) return Response.redirect(url.origin + '/#location', 301);
     if (request.method === 'GET' && url.pathname === '/sitemap.xml') return sitemap(request, env);
     if (request.method === 'GET' && url.pathname === '/robots.txt') return robots(request, env);
+    if (request.method === 'GET' && url.pathname === '/llms.txt') return llms(request, env, ctx);
+    if (request.method === 'GET' && url.pathname.startsWith('/indexnow/')) {
+      const key = await indexNowKey(env.DB);
+      if (url.pathname === '/indexnow/' + key + '.txt') return new Response(key, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      return new Response('Not found', { status: 404 });
+    }
     if (url.pathname === '/privacy.html') return Response.redirect(url.origin + '/privacy', 301);
     if (request.method === 'GET' && url.pathname.startsWith('/media/')) return handleMedia(env, url.pathname.slice('/media/'.length));
     if (request.method === 'GET' && url.pathname === '/api/health') return health(env);
