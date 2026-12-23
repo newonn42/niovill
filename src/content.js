@@ -60,9 +60,9 @@ export const GROUPS = [
   {
     title: '이용 안내',
     fields: [
-      { key: 'infoMin', label: '최소 입실', type: 'text', max: 40, def: '1개월 (1개월 단위 계약)' },
+      { key: 'infoMin', label: '최소 입실', type: 'text', max: 40, def: '1개월' },
       { key: 'infoRent', label: '월세', type: 'text', max: 40, def: '선불 · 매월 입실일 기준' },
-      { key: 'infoDeposit', label: '보증금', type: 'text', max: 40, def: '5만원 (퇴실 7일 전 통보 시 반환)' },
+      { key: 'infoDeposit', label: '보증금', type: 'text', max: 40, def: '5만원' },
       { key: 'infoIncluded', label: '관리비', type: 'text', max: 40, def: '관리비·공과금 모두 월세에 포함' },
       { key: 'infoFree', label: '무료 제공', type: 'text', max: 40, def: '쌀 · 라면 · 시리얼 · 원두커피' },
       { key: 'infoSecurity', label: '보안', type: 'text', max: 40, def: '모든 방 개별 도어락' }
@@ -85,7 +85,7 @@ export const GROUPS = [
           { q: '요리할 수 있나요?', a: '네, 공용 주방에서 취사할 수 있습니다. 쌀·라면·시리얼·원두커피는 무료로 드립니다.' },
           { q: '주차할 수 있나요?', a: '네, 무료로 주차할 수 있습니다.' },
           { q: '어디에 있고 교통은 어떤가요?', a: '인천 계양구 계양구청 바로 앞입니다. 인천1호선 임학역에서 걸어서 약 9분, 계산역에서 약 18분이고, 임학역에서 계양역(공항철도 환승)까지 3정거장입니다.' },
-          { q: '여성 전용 층이 있나요?', a: '따로 없습니다. 남녀 구분 없이 입실하며, 현관과 모든 방에 도어락이 있습니다.' },
+          { q: '여성 전용 층이 있나요?', a: '따로 없습니다. 현관과 모든 방에 도어락이 있습니다.' },
           { q: '반려동물과 함께 살 수 있나요?', a: '죄송하지만 반려동물은 함께 입실할 수 없습니다.' },
           { q: '담배를 피울 수 있나요?', a: '원룸텔 안은 전체 금연입니다. 건물 지정 흡연구역을 이용해 주세요.' },
           { q: '외국인도 입실할 수 있나요?', a: '가능합니다. 신분 확인 후 입실하실 수 있고, 영어 안내 페이지(/en)도 있습니다.' },
@@ -123,7 +123,7 @@ export const GROUPS = [
       { key: 'enPricePremium', label: '영어 가격 ① 프리미엄 외창', type: 'text', max: 40, def: 'From KRW 380,000 / month' },
       { key: 'enPriceOuter', label: '영어 가격 ② 외창', type: 'text', max: 40, def: 'From KRW 360,000 / month' },
       { key: 'enPriceInner', label: '영어 가격 ③ 내창', type: 'text', max: 40, def: 'From KRW 320,000 / month' },
-      { key: 'enDeposit', label: '영어 보증금 안내', type: 'text', max: 60, def: 'KRW 50,000 (refunded with 7 days notice)' },
+      { key: 'enDeposit', label: '영어 보증금 안내', type: 'text', max: 60, def: 'KRW 50,000' },
       { key: 'enMinStay', label: '영어 최소 입실', type: 'text', max: 40, def: '1 month' },
       { key: 'enPayment', label: '영어 결제', type: 'text', max: 60, def: 'Monthly, in advance (all utilities included)' },
       { key: 'enWay', label: '영어 교통 (한 줄에 하나, "이름: 내용")', type: 'lines', maxLines: 6, max: 80, def: 'Imhak Station (Incheon Line 1): 9 min walk\nGyesan Station (Incheon Line 1): 18 min walk\nGyeyang-gu Office: Right in front\nParking: Free' },
@@ -187,11 +187,11 @@ const OLD_FAQ = [
 const OLD_DEFAULTS = {
   siteArea: ['인천 계양구 계산동'],
   pricePremium: ['월 40만 원~'], priceOuter: ['월 34~38만 원'], priceInner: ['월 32~34만 원'],
-  infoMin: ['1개월'], infoDeposit: ['[보증금 안내]', '문의 주세요'],
+  infoMin: ['1개월 (1개월 단위 계약)'], infoDeposit: ['[보증금 안내]', '문의 주세요', '5만원 (퇴실 7일 전 통보 시 반환)'],
   priceRange: ['월 32만~40만 원'],
   seoDesc: ['인천 계양구 계산동 니오빌원룸텔. 임학역 도보 9분, 계양구청 앞. 전 객실 개인 화장실, 쌀·라면·시리얼·원두커피 무료, 무료 주차. 24시간 상담 신청.'],
   enPricePremium: ['KRW 400,000~ / month'], enPriceOuter: ['KRW 340,000~380,000 / month'], enPriceInner: ['KRW 320,000~340,000 / month'],
-  enDeposit: ['Please ask us'], enPayment: ['Monthly, in advance']
+  enDeposit: ['Please ask us', 'KRW 50,000 (refunded with 7 days notice)'], enPayment: ['Monthly, in advance']
 };
 function isOldDefault(key, v) {
   if (key === 'faq') return Array.isArray(v) && v.map((it) => it.q + '|' + it.a).join('\n') === OLD_FAQ;
@@ -393,7 +393,7 @@ export function factRows(v) {
     ['계약', v.infoMin],
     ['방', (v.roomCount ? '총 ' + v.roomCount + '실 · ' : '') + '전 객실 개인 화장실 · 풀옵션'],
     ['편의·무료', line('introChips').join(' · ')],
-    ['기타', '취사 가능 · 남녀 구분 없음(여성 전용 층 없음) · 반려동물 불가 · 실내 금연 · 외국인 가능'],
+    ['기타', '취사 가능 · 반려동물 불가 · 실내 금연 · 외국인 가능'],
     ['문의', [v.phone, v.kakaoLink ? '카카오톡 상담' : ''].filter(Boolean).join(' · ') + ' · 24시간 온라인 상담 신청']
   ];
   return rows.filter((r) => String(r[1] || '').trim());
